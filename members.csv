@@ -1,0 +1,7 @@
+member_id,team_id,member_name,email,role,created_at
+1,1,John Developer,john@example.com,Lead Developer,2025-12-19 14:24:58
+2,1,Jane Designer,jane@example.com,UI/UX Designer,2025-12-19 14:24:58
+3,2,Piyush Goswami,,Member,2025-12-19 14:26:26
+5,2,Sanskar Parmaj,,Member,2025-12-19 14:26:26
+6,2,Yash Bajad,,Member,2025-12-19 14:26:26
+7,2,Prathamesh Kamble,prathya@gmail.com,Developer,2025-12-19 18:51:47

@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team Task Tracker</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3a0ca3;
+            --success-color: #4cc9f0;
+            --warning-color: #f72585;
+            --light-bg: #f8f9fa;
+        }
+        
+        body {
+            background-color: var(--light-bg);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+        
+        .main-container {
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .card {
+            border-radius: 10px;
+            border: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            transition: transform 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 10px 10px 0 0 !important;
+            font-weight: bold;
+        }
+        
+        .status-badge {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-in-progress {
+            background-color: #cce5ff;
+            color: #004085;
+        }
+        
+        .status-completed {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .priority-high {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        
+        .priority-medium {
+            color: #ffc107;
+            font-weight: bold;
+        }
+        
+        .priority-low {
+            color: #28a745;
+            font-weight: bold;
+        }
+        
+        .team-card {
+            border-left: 5px solid var(--primary-color);
+        }
+        
+        .member-card {
+            border-left: 5px solid var(--success-color);
+        }
+        
+        .task-card {
+            border-left: 5px solid var(--warning-color);
+        }
+        
+        .stats-card {
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .stats-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+        }
+        
+        .stats-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .tab-content {
+            padding: 20px 0;
+        }
+        
+        .nav-tabs .nav-link {
+            color: var(--primary-color);
+            font-weight: 500;
+        }
+        
+        .nav-tabs .nav-link.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+        
+        .action-btn {
+            margin: 2px;
+        }
+        
+        .modal-header {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .member-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .team-chip {
+            background-color: #e9ecef;
+            padding: 5px 15px;
+            border-radius: 20px;
+            margin: 5px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark" style="background-color: var(--primary-color);">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-users-cog me-2"></i>Team Task Tracker
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <button class="btn btn-light btn-sm" onclick="showSection('dashboard')">
+                            <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container main-container">
+        <!-- Tabs Navigation -->
+        <ul class="nav nav-tabs" id="mainTabs">
+            <li class="nav-item">
+                <a class="nav-link active" data-bs-toggle="tab" href="#dashboard">
+                    <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="tab" href="#teams">
+                    <i class="fas fa-users me-1"></i>Teams
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="tab" href="#tasks">
+                    <i class="fas fa-tasks me-1"></i>Tasks
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="tab" href="#reports">
+                    <i class="fas fa-chart-bar me-1"></i>Reports
+                </a>
+            </li>
+        </ul>
+
+        <!-- Tab Content -->
+        <div class="tab-content" id="mainTabsContent">
+            <!-- Dashboard Tab -->
+            <div class="tab-pane fade show active" id="dashboard">
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="stats-card">
+                            <div class="stats-number" id="totalTeams">0</div>
+                            <div class="stats-label">Total Teams</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card">
+                            <div class="stats-number" id="totalMembers">0</div>
+                            <div class="stats-label">Team Members</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card">
+                            <div class="stats-number" id="totalTasks">0</div>
+                            <div class="stats-label">Total Tasks</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card">
+                            <div class="stats-number" id="completedTasks">0</div>
+                            <div class="stats-label">Completed Tasks</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="fas fa-users me-2"></i>Recent Teams
+                            </div>
+                            <div class="card-body">
+                                <div id="recentTeams">
+                                    <p class="text-muted text-center">No teams created yet</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="fas fa-tasks me-2"></i>Recent Tasks
+                            </div>
+                            <div class="card-body">
+                                <div id="recentTasks">
+                                    <p class="text-muted text-center">No tasks created yet</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Teams Tab -->
+            <div class="tab-pane fade" id="teams">
+                <div class="d-flex justify-content-between mb-4">
+                    <h4>Manage Teams & Members</h4>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createTeamModal">
+                        <i class="fas fa-plus me-1"></i>Create Team
+                    </button>
+                </div>
+
+                <div class="row" id="teamsContainer">
+                    <!-- Teams will be loaded here -->
+                    <div class="col-12">
+                        <div class="text-center py-5">
+                            <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No teams created yet</h5>
+                            <p class="text-muted">Create your first team to get started</p>
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createTeamModal">
+                                <i class="fas fa-plus me-1"></i>Create Team
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tasks Tab -->
+            <div class="tab-pane fade" id="tasks">
+                <div class="d-flex justify-content-between mb-4">
+                    <h4>Task Management</h4>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createTaskModal">
+                        <i class="fas fa-plus me-1"></i>Create Task
+                    </button>
+                </div>
+
+                <!-- Task Filters -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <select class="form-select" id="teamFilter" onchange="filterTasks()">
+                            <option value="">All Teams</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" id="statusFilter" onchange="filterTasks()">
+                            <option value="">All Status</option>
+                            <option value="pending">Pending</option>
+                            <option value="in_progress">In Progress</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" id="priorityFilter" onchange="filterTasks()">
+                            <option value="">All Priority</option>
+                            <option value="high">High</option>
+                            <option value="medium">Medium</option>
+                            <option value="low">Low</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-outline-secondary w-100" onclick="resetFilters()">
+                            <i class="fas fa-redo me-1"></i>Reset Filters
+                        </button>
+                    </div>
+                </div>
+
+                <div id="tasksContainer">
+                    <!-- Tasks will be loaded here -->
+                    <div class="text-center py-5">
+                        <i class="fas fa-tasks fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No tasks created yet</h5>
+                        <p class="text-muted">Create your first task or assign tasks to team members</p>
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createTaskModal">
+                            <i class="fas fa-plus me-1"></i>Create Task
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Tab -->
+            <div class="tab-pane fade" id="reports">
+                <h4 class="mb-4">Team Performance Reports</h4>
+                
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="fas fa-chart-pie me-2"></i>Task Status Distribution
+                            </div>
+                            <div class="card-body">
+                                <canvas id="taskStatusChart" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="fas fa-chart-bar me-2"></i>Team Performance
+                            </div>
+                            <div class="card-body">
+                                <canvas id="teamPerformanceChart" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-table me-2"></i>Detailed Task Report
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Team</th>
+                                        <th>Total Tasks</th>
+                                        <th>Pending</th>
+                                        <th>In Progress</th>
+                                        <th>Completed</th>
+                                        <th>Completion Rate</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="reportTable">
+                                    <tr>
+                                        <td colspan="6" class="text-center">No data available</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Create Team Modal -->
+    <div class="modal fade" id="createTeamModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Create New Team</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="createTeamForm">
+                        <div class="mb-3">
+                            <label for="teamName" class="form-label">Team Name</label>
+                            <input type="text" class="form-control" id="teamName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="teamDescription" class="form-label">Description</label>
+                            <textarea class="form-control" id="teamDescription" rows="3"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Add Initial Members (optional)</label>
+                            <div id="initialMembersContainer">
+                                <!-- Members will be added dynamically -->
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-primary mt-2" onclick="addInitialMemberField()">
+                                <i class="fas fa-plus me-1"></i>Add Member
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="createTeam()">Create Team</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Member Modal -->
+    <div class="modal fade" id="addMemberModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addMemberModalLabel">Add Team Member</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addMemberForm">
+                        <input type="hidden" id="memberTeamId">
+                        <div class="mb-3">
+                            <label for="memberName" class="form-label">Member Name</label>
+                            <input type="text" class="form-control" id="memberName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="memberEmail" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="memberEmail">
+                        </div>
+                        <div class="mb-3">
+                            <label for="memberRole" class="form-label">Role</label>
+                            <select class="form-select" id="memberRole">
+                                <option value="Member">Member</option>
+                                <option value="Team Lead">Team Lead</option>
+                                <option value="Manager">Manager</option>
+                                <option value="Developer">Developer</option>
+                                <option value="Designer">Designer</option>
+                                <option value="Tester">Tester</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="addMember()">Add Member</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Task Modal -->
+    <div class="modal fade" id="createTaskModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Create New Task</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="createTaskForm">
+                        <div class="mb-3">
+                            <label for="taskTeam" class="form-label">Select Team</label>
+                            <select class="form-select" id="taskTeam" required onchange="loadTeamMembers(this.value)">
+                                <option value="">Choose a team...</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="taskMember" class="form-label">Assign to Member</label>
+                            <select class="form-select" id="taskMember" required>
+                                <option value="">Select a team first...</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="taskName" class="form-label">Task Name</label>
+                            <input type="text" class="form-control" id="taskName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="taskDescription" class="form-label">Description</label>
+                            <textarea class="form-control" id="taskDescription" rows="3"></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="taskPriority" class="form-label">Priority</label>
+                                <select class="form-select" id="taskPriority">
+                                    <option value="low">Low</option>
+                                    <option value="medium" selected>Medium</option>
+                                    <option value="high">High</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="taskDueDate" class="form-label">Due Date</label>
+                                <input type="date" class="form-control" id="taskDueDate">
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="createTask()">Create Task</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Task Modal -->
+    <div class="modal fade" id="viewTaskModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Task Details</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="taskDetails">
+                        <!-- Task details will be loaded here -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        // API Configuration
+        const API_BASE_URL = 'http://localhost:5000/api';
+        let currentTeams = [];
+        let currentMembers = [];
+        let currentTasks = [];
+        let taskStatusChart = null;
+        let teamPerformanceChart = null;
+
+        // Initialize application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Test API connection first
+            testAPIConnection().then(success => {
+                if (success) {
+                    loadAllData();
+                } else {
+                    showError('Cannot connect to server. Please make sure the backend is running.');
+                }
+            });
+            
+            // Load data every 30 seconds
+            setInterval(loadAllData, 30000);
+        });
+
+        // Test API connection
+        async function testAPIConnection() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/test`);
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                const data = await response.json();
+                console.log('API Test:', data);
+                return true;
+            } catch (error) {
+                console.error('API Connection Error:', error);
+                return false;
+            }
+        }
+
+        // Show error message
+        function showError(message) {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'alert alert-danger alert-dismissible fade show';
+            errorDiv.innerHTML = `
+                <strong>Error!</strong> ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.querySelector('.container').prepend(errorDiv);
+        }
+
+        // Show success message
+        function showSuccess(message) {
+            const successDiv = document.createElement('div');
+            successDiv.className = 'alert alert-success alert-dismissible fade show';
+            successDiv.innerHTML = `
+                <strong>Success!</strong> ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.querySelector('.container').prepend(successDiv);
+            
+            // Auto-remove after 3 seconds
+            setTimeout(() => {
+                successDiv.remove();
+            }, 3000);
+        }
+
+        // Load all data
+        async function loadAllData() {
+            try {
+                await Promise.all([
+                    loadTeams(),
+                    loadMembers(),
+                    loadTasks(),
+                    loadStats()
+                ]);
+                populateTeamFilters();
+                updateDashboard();
+                loadReports();
+            } catch (error) {
+                console.error('Error loading data:', error);
+            }
+        }
+
+        // Load all members
+        async function loadMembers() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/members`);
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                currentMembers = await response.json();
+            } catch (error) {
+                console.error('Error loading members:', error);
+                currentMembers = [];
+            }
+        }
+
+        // Show specific section
+        function showSection(sectionId) {
+            const tab = document.querySelector(`[href="#${sectionId}"]`);
+            if (tab) {
+                new bootstrap.Tab(tab).show();
+            }
+        }
+
+        // --- TEAM FUNCTIONS ---
+        async function loadTeams() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/teams`);
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                currentTeams = await response.json();
+                renderTeams();
+                
+                // Update team select in task modal
+                const teamSelect = document.getElementById('taskTeam');
+                teamSelect.innerHTML = '<option value="">Choose a team...</option>';
+                currentTeams.forEach(team => {
+                    teamSelect.innerHTML += `<option value="${team.team_id}">${team.team_name}</option>`;
+                });
+            } catch (error) {
+                console.error('Error loading teams:', error);
+                currentTeams = [];
+            }
+        }
+
+        function renderTeams() {
+            const container = document.getElementById('teamsContainer');
+            
+            if (!currentTeams || currentTeams.length === 0) {
+                container.innerHTML = `
+                    <div class="col-12">
+                        <div class="text-center py-5">
+                            <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No teams created yet</h5>
+                            <p class="text-muted">Create your first team to get started</p>
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createTeamModal">
+                                <i class="fas fa-plus me-1"></i>Create Team
+                            </button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = currentTeams.map(team => `
+                <div class="col-md-4">
+                    <div class="card team-card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <h5 class="card-title">${team.team_name || 'Unnamed Team'}</h5>
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteTeam('${team.team_id}', '${team.team_name || 'Unnamed Team'}')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                            <p class="card-text text-muted">${team.description || 'No description'}</p>
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                <small class="text-muted">
+                                    Created: ${formatDate(team.created_at)}
+                                </small>
+                                <button class="btn btn-sm btn-primary" onclick="openAddMemberModal('${team.team_id}', '${team.team_name || 'Unnamed Team'}')">
+                                    <i class="fas fa-user-plus me-1"></i>Add Member
+                                </button>
+                            </div>
+                            <div class="mt-3" id="members-${team.team_id}">
+                                <!-- Members will be loaded here -->
+                                <p class="text-muted small">Loading members...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Load members for each team
+            currentTeams.forEach(team => {
+                loadTeamMembersForDisplay(team.team_id);
+            });
+        }
+
+        async function loadTeamMembersForDisplay(teamId) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/teams/${teamId}/members`);
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                const members = await response.json();
+                const container = document.getElementById(`members-${teamId}`);
+                
+                if (!members || members.length === 0) {
+                    container.innerHTML = '<p class="text-muted small">No members yet</p>';
+                    return;
+                }
+
+                container.innerHTML = members.map(member => `
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="member-avatar">
+                            ${member.member_name ? member.member_name.charAt(0).toUpperCase() : '?'}
+                        </div>
+                        <div class="flex-grow-1">
+                            <strong>${member.member_name || 'Unknown'}</strong>
+                            <div class="text-muted small">${member.role || 'Member'}</div>
+                        </div>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteMember('${member.member_id}', '${member.member_name}')">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error(`Error loading members for team ${teamId}:`, error);
+                const container = document.getElementById(`members-${teamId}`);
+                container.innerHTML = '<p class="text-muted small">Error loading members</p>';
+            }
+        }
+
+        function openAddMemberModal(teamId, teamName) {
+            const modalTitle = document.getElementById('addMemberModalLabel');
+            if (modalTitle) {
+                modalTitle.textContent = `Add Member to ${teamName}`;
+            }
+            document.getElementById('memberTeamId').value = teamId;
+            
+            // Reset the form
+            document.getElementById('addMemberForm').reset();
+            
+            // Show the modal
+            const modal = new bootstrap.Modal(document.getElementById('addMemberModal'));
+            modal.show();
+        }
+
+        function addInitialMemberField() {
+            const container = document.getElementById('initialMembersContainer');
+            const index = container.children.length;
+            container.innerHTML += `
+                <div class="input-group mb-2">
+                    <input type="text" class="form-control" placeholder="Member name" id="initialMember${index}">
+                    <button class="btn btn-outline-secondary" type="button" onclick="this.parentElement.remove()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+        }
+
+        async function createTeam() {
+            const teamName = document.getElementById('teamName').value.trim();
+            const description = document.getElementById('teamDescription').value.trim();
+            
+            if (!teamName) {
+                alert('Please enter a team name');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/teams`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        team_name: teamName, 
+                        description: description 
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || `HTTP ${response.status}`);
+                }
+
+                const result = await response.json();
+                
+                // Add initial members if any
+                const membersContainer = document.getElementById('initialMembersContainer');
+                const memberInputs = membersContainer.querySelectorAll('input[type="text"]');
+                
+                const memberPromises = Array.from(memberInputs)
+                    .filter(input => input.value.trim())
+                    .map(input => 
+                        fetch(`${API_BASE_URL}/members`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                team_id: result.team.team_id,
+                                member_name: input.value.trim(),
+                                role: 'Member'
+                            })
+                        })
+                    );
+
+                // Wait for all member additions
+                await Promise.all(memberPromises);
+
+                // Close modal and reset form
+                bootstrap.Modal.getInstance(document.getElementById('createTeamModal')).hide();
+                document.getElementById('createTeamForm').reset();
+                document.getElementById('initialMembersContainer').innerHTML = '';
+                
+                // Reload data
+                loadAllData();
+                showSection('teams');
+                showSuccess('Team created successfully!');
+                
+            } catch (error) {
+                console.error('Error creating team:', error);
+                alert(`Failed to create team: ${error.message}`);
+            }
+        }
+
+        async function addMember() {
+            const teamId = document.getElementById('memberTeamId').value;
+            const memberName = document.getElementById('memberName').value.trim();
+            const email = document.getElementById('memberEmail').value.trim();
+            const role = document.getElementById('memberRole').value;
+
+            if (!memberName) {
+                alert('Please enter member name');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/members`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        team_id: teamId,
+                        member_name: memberName,
+                        email: email,
+                        role: role
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || `HTTP ${response.status}`);
+                }
+
+                bootstrap.Modal.getInstance(document.getElementById('addMemberModal')).hide();
+                document.getElementById('addMemberForm').reset();
+                
+                // Reload team members
+                loadTeamMembersForDisplay(teamId);
+                loadAllData();
+                showSuccess('Member added successfully!');
+                
+            } catch (error) {
+                console.error('Error adding member:', error);
+                alert(`Failed to add member: ${error.message}`);
+            }
+        }
+
+        async function deleteTeam(teamId, teamName) {
+            if (!confirm(`Are you sure you want to delete team "${teamName}" and all its members/tasks?`)) return;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/teams/${teamId}`, {
+                    method: 'DELETE'
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || `HTTP ${response.status}`);
+                }
+
+                loadAllData();
+                showSuccess('Team deleted successfully!');
+                
+            } catch (error) {
+                console.error('Error deleting team:', error);
+                alert(`Failed to delete team: ${error.message}`);
+            }
+        }
+
+        async function deleteMember(memberId, memberName) {
+            if (!confirm(`Are you sure you want to delete member "${memberName}" and all their tasks?`)) return;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/members/${memberId}`, {
+                    method: 'DELETE'
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || `HTTP ${response.status}`);
+                }
+
+                loadAllData();
+                showSuccess('Member deleted successfully!');
+                
+            } catch (error) {
+                console.error('Error deleting member:', error);
+                alert(`Failed to delete member: ${error.message}`);
+            }
+        }
+
+        // --- TASK FUNCTIONS ---
+        async function loadTasks() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/tasks`);
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                currentTasks = await response.json();
+                renderTasks(currentTasks);
+            } catch (error) {
+                console.error('Error loading tasks:', error);
+                currentTasks = [];
+            }
+        }
+
+        function renderTasks(tasks) {
+            const container = document.getElementById('tasksContainer');
+            
+            if (!tasks || tasks.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-5">
+                        <i class="fas fa-tasks fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No tasks found</h5>
+                        <p class="text-muted">Create your first task or adjust your filters</p>
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createTaskModal">
+                            <i class="fas fa-plus me-1"></i>Create Task
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = tasks.map(task => `
+                <div class="card task-card mb-3">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="flex-grow-1">
+                                <h5 class="card-title">
+                                    ${task.task_name || 'Unnamed Task'}
+                                    <span class="badge status-badge status-${task.status || 'pending'} ms-2">
+                                        ${(task.status || 'pending').replace('_', ' ')}
+                                    </span>
+                                    <span class="priority-${task.priority || 'medium'} ms-2">
+                                        <i class="fas fa-flag"></i> ${task.priority || 'medium'}
+                                    </span>
+                                </h5>
+                                <p class="card-text text-muted">${task.description || 'No description'}</p>
+                                <div class="mt-2">
+                                    <span class="team-chip">
+                                        <i class="fas fa-users me-1"></i>${task.team_name || 'Unknown Team'}
+                                    </span>
+                                    <span class="team-chip">
+                                        <i class="fas fa-user me-1"></i>${task.assigned_to || 'Unassigned'}
+                                    </span>
+                                    ${task.due_date ? `<span class="team-chip">
+                                        <i class="fas fa-calendar-day me-1"></i>Due: ${formatDate(task.due_date)}
+                                    </span>` : ''}
+                                </div>
+                            </div>
+                            <div class="btn-group">
+                                ${task.status !== 'completed' ? 
+                                    `<button class="btn btn-sm btn-success" onclick="updateTaskStatus('${task.task_id}', 'completed')">
+                                        <i class="fas fa-check"></i>
+                                    </button>` : ''
+                                }
+                                ${task.status !== 'in_progress' && task.status !== 'completed' ?
+                                    `<button class="btn btn-sm btn-warning" onclick="updateTaskStatus('${task.task_id}', 'in_progress')">
+                                        <i class="fas fa-play"></i>
+                                    </button>` : ''
+                                }
+                                <button class="btn btn-sm btn-info" onclick="viewTaskDetails('${task.task_id}')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn btn-sm btn-danger" onclick="deleteTask('${task.task_id}', '${task.task_name}')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="mt-3 text-muted small">
+                            <i class="fas fa-calendar-plus me-1"></i>
+                            Created: ${formatDate(task.created_at)}
+                            ${task.completed_at ? `
+                                <i class="fas fa-calendar-check ms-3 me-1"></i>
+                                Completed: ${formatDate(task.completed_at)}
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function loadTeamMembers(teamId) {
+            const memberSelect = document.getElementById('taskMember');
+            
+            if (!teamId) {
+                memberSelect.innerHTML = '<option value="">Select a team first...</option>';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/teams/${teamId}/members`);
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                const members = await response.json();
+                
+                memberSelect.innerHTML = '<option value="">Select a member...</option>';
+                members.forEach(member => {
+                    memberSelect.innerHTML += `<option value="${member.member_id}">${member.member_name}</option>`;
+                });
+            } catch (error) {
+                console.error('Error loading team members:', error);
+                memberSelect.innerHTML = '<option value="">Error loading members</option>';
+            }
+        }
+
+        async function createTask() {
+            const teamId = document.getElementById('taskTeam').value;
+            const memberId = document.getElementById('taskMember').value;
+            const taskName = document.getElementById('taskName').value.trim();
+            const description = document.getElementById('taskDescription').value.trim();
+            const priority = document.getElementById('taskPriority').value;
+            const dueDate = document.getElementById('taskDueDate').value;
+
+            if (!teamId || !memberId || !taskName) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/tasks`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        team_id: teamId,
+                        member_id: memberId,
+                        task_name: taskName,
+                        description: description,
+                        priority: priority,
+                        due_date: dueDate
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || `HTTP ${response.status}`);
+                }
+
+                bootstrap.Modal.getInstance(document.getElementById('createTaskModal')).hide();
+                document.getElementById('createTaskForm').reset();
+                loadAllData();
+                showSection('tasks');
+                showSuccess('Task created successfully!');
+                
+            } catch (error) {
+                console.error('Error creating task:', error);
+                alert(`Failed to create task: ${error.message}`);
+            }
+        }
+
+        async function updateTaskStatus(taskId, status) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/tasks/${taskId}/status`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || `HTTP ${response.status}`);
+                }
+
+                loadAllData();
+                showSuccess('Task status updated!');
+                
+            } catch (error) {
+                console.error('Error updating task status:', error);
+                alert(`Failed to update task status: ${error.message}`);
+            }
+        }
+
+        async function deleteTask(taskId, taskName) {
+            if (!confirm(`Are you sure you want to delete task "${taskName}"?`)) return;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/tasks/${taskId}`, {
+                    method: 'DELETE'
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || `HTTP ${response.status}`);
+                }
+
+                loadAllData();
+                showSuccess('Task deleted successfully!');
+                
+            } catch (error) {
+                console.error('Error deleting task:', error);
+                alert(`Failed to delete task: ${error.message}`);
+            }
+        }
+
+        async function viewTaskDetails(taskId) {
+            try {
+                const task = currentTasks.find(t => t.task_id === taskId);
+                if (!task) {
+                    alert('Task not found');
+                    return;
+                }
+
+                const details = document.getElementById('taskDetails');
+                details.innerHTML = `
+                    <div class="mb-3">
+                        <h6>Task Name</h6>
+                        <p>${task.task_name || 'Unnamed Task'}</p>
+                    </div>
+                    <div class="mb-3">
+                        <h6>Description</h6>
+                        <p>${task.description || 'No description'}</p>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h6>Team</h6>
+                            <p>${task.team_name || 'Unknown Team'}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Assigned To</h6>
+                            <p>${task.assigned_to || 'Unassigned'}</p>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h6>Status</h6>
+                            <span class="badge status-badge status-${task.status || 'pending'}">
+                                ${(task.status || 'pending').replace('_', ' ')}
+                            </span>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Priority</h6>
+                            <span class="priority-${task.priority || 'medium'}">
+                                ${task.priority || 'medium'}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h6>Created</h6>
+                            <p>${formatDate(task.created_at)}</p>
+                        </div>
+                        ${task.due_date ? `
+                            <div class="col-md-6">
+                                <h6>Due Date</h6>
+                                <p>${formatDate(task.due_date)}</p>
+                            </div>
+                        ` : ''}
+                    </div>
+                    ${task.completed_at ? `
+                        <div class="mb-3">
+                            <h6>Completed At</h6>
+                            <p>${formatDate(task.completed_at)}</p>
+                        </div>
+                    ` : ''}
+                `;
+
+                new bootstrap.Modal(document.getElementById('viewTaskModal')).show();
+            } catch (error) {
+                console.error('Error viewing task details:', error);
+                alert('Failed to load task details');
+            }
+        }
+
+        // --- FILTER FUNCTIONS ---
+        function populateTeamFilters() {
+            const teamFilter = document.getElementById('teamFilter');
+            teamFilter.innerHTML = '<option value="">All Teams</option>';
+            currentTeams.forEach(team => {
+                teamFilter.innerHTML += `<option value="${team.team_id}">${team.team_name}</option>`;
+            });
+        }
+
+        function filterTasks() {
+            const teamId = document.getElementById('teamFilter').value;
+            const status = document.getElementById('statusFilter').value;
+            const priority = document.getElementById('priorityFilter').value;
+
+            let filteredTasks = currentTasks;
+
+            if (teamId) {
+                filteredTasks = filteredTasks.filter(task => task.team_id === teamId);
+            }
+
+            if (status) {
+                filteredTasks = filteredTasks.filter(task => task.status === status);
+            }
+
+            if (priority) {
+                filteredTasks = filteredTasks.filter(task => task.priority === priority);
+            }
+
+            renderTasks(filteredTasks);
+        }
+
+        function resetFilters() {
+            document.getElementById('teamFilter').value = '';
+            document.getElementById('statusFilter').value = '';
+            document.getElementById('priorityFilter').value = '';
+            renderTasks(currentTasks);
+        }
+
+        // --- STATISTICS FUNCTIONS ---
+        async function loadStats() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/stats`);
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                const stats = await response.json();
+                
+                document.getElementById('totalTeams').textContent = stats.total_teams || 0;
+                document.getElementById('totalMembers').textContent = stats.total_members || 0;
+                document.getElementById('totalTasks').textContent = stats.total_tasks || 0;
+                document.getElementById('completedTasks').textContent = stats.completed_tasks || 0;
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        function updateDashboard() {
+            // Recent teams
+            const recentTeams = document.getElementById('recentTeams');
+            const recentTeamsList = currentTeams.slice(-3).reverse();
+            
+            if (!recentTeamsList || recentTeamsList.length === 0) {
+                recentTeams.innerHTML = '<p class="text-muted text-center">No teams created yet</p>';
+            } else {
+                recentTeams.innerHTML = recentTeamsList.map(team => `
+                    <div class="d-flex justify-content-between align-items-center mb-2 p-2 border-bottom">
+                        <div>
+                            <strong>${team.team_name || 'Unnamed Team'}</strong>
+                            <div class="text-muted small">${team.description || 'No description'}</div>
+                        </div>
+                        <small class="text-muted">${formatDate(team.created_at)}</small>
+                    </div>
+                `).join('');
+            }
+
+            // Recent tasks
+            const recentTasks = document.getElementById('recentTasks');
+            const recentTasksList = currentTasks.slice(-5).reverse();
+            
+            if (!recentTasksList || recentTasksList.length === 0) {
+                recentTasks.innerHTML = '<p class="text-muted text-center">No tasks created yet</p>';
+            } else {
+                recentTasks.innerHTML = recentTasksList.map(task => `
+                    <div class="mb-2 p-2 border-bottom">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong>${task.task_name || 'Unnamed Task'}</strong>
+                                <div class="text-muted small">
+                                    <span class="badge status-badge status-${task.status || 'pending'} me-2">
+                                        ${(task.status || 'pending').replace('_', ' ')}
+                                    </span>
+                                    ${task.team_name || 'Unknown Team'} • ${task.assigned_to || 'Unassigned'}
+                                </div>
+                            </div>
+                            <small class="text-muted">${formatDate(task.created_at)}</small>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // --- REPORT FUNCTIONS ---
+        function loadReports() {
+            calculateReportData();
+        }
+
+        function calculateReportData() {
+            // Calculate task status distribution
+            const pendingCount = currentTasks.filter(t => t.status === 'pending').length;
+            const inProgressCount = currentTasks.filter(t => t.status === 'in_progress').length;
+            const completedCount = currentTasks.filter(t => t.status === 'completed').length;
+
+            // Update task status chart
+            updateTaskStatusChart(pendingCount, inProgressCount, completedCount);
+
+            // Calculate team performance
+            const teamStats = {};
+            currentTeams.forEach(team => {
+                const teamTasks = currentTasks.filter(t => t.team_id === team.team_id);
+                teamStats[team.team_name] = {
+                    total: teamTasks.length,
+                    completed: teamTasks.filter(t => t.status === 'completed').length
+                };
+            });
+
+            // Update team performance chart
+            updateTeamPerformanceChart(teamStats);
+
+            // Update report table
+            updateReportTable(teamStats);
+        }
+
+        function updateTaskStatusChart(pending, inProgress, completed) {
+            const ctx = document.getElementById('taskStatusChart');
+            if (!ctx) return;
+            
+            if (taskStatusChart) {
+                taskStatusChart.destroy();
+            }
+
+            taskStatusChart = new Chart(ctx.getContext('2d'), {
+                type: 'pie',
+                data: {
+                    labels: ['Pending', 'In Progress', 'Completed'],
+                    datasets: [{
+                        data: [pending, inProgress, completed],
+                        backgroundColor: [
+                            '#ffc107',
+                            '#17a2b8',
+                            '#28a745'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateTeamPerformanceChart(teamStats) {
+            const ctx = document.getElementById('teamPerformanceChart');
+            if (!ctx) return;
+            
+            const teams = Object.keys(teamStats);
+            if (teams.length === 0) {
+                if (teamPerformanceChart) {
+                    teamPerformanceChart.destroy();
+                }
+                return;
+            }
+
+            const completed = teams.map(team => teamStats[team].completed);
+            const total = teams.map(team => teamStats[team].total);
+
+            if (teamPerformanceChart) {
+                teamPerformanceChart.destroy();
+            }
+
+            teamPerformanceChart = new Chart(ctx.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: teams,
+                    datasets: [
+                        {
+                            label: 'Completed Tasks',
+                            data: completed,
+                            backgroundColor: '#28a745'
+                        },
+                        {
+                            label: 'Total Tasks',
+                            data: total,
+                            backgroundColor: '#6c757d'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateReportTable(teamStats) {
+            const tableBody = document.getElementById('reportTable');
+            
+            if (Object.keys(teamStats).length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="text-center">No data available</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tableBody.innerHTML = Object.entries(teamStats).map(([teamName, stats]) => {
+                const team = currentTeams.find(t => t.team_name === teamName);
+                const pending = currentTasks.filter(t => t.team_id === team?.team_id && t.status === 'pending').length;
+                const inProgress = currentTasks.filter(t => t.team_id === team?.team_id && t.status === 'in_progress').length;
+                const completionRate = stats.total > 0 ? Math.round((stats.completed / stats.total) * 100) : 0;
+
+                return `
+                    <tr>
+                        <td>${teamName}</td>
+                        <td>${stats.total}</td>
+                        <td>${pending}</td>
+                        <td>${inProgress}</td>
+                        <td>${stats.completed}</td>
+                        <td>
+                            <div class="progress">
+                                <div class="progress-bar bg-success" style="width: ${completionRate}%">
+                                    ${completionRate}%
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // --- HELPER FUNCTIONS ---
+        function formatDate(dateString) {
+            if (!dateString) return 'Not set';
+            try {
+                const date = new Date(dateString);
+                if (isNaN(date.getTime())) {
+                    return 'Invalid date';
+                }
+                return date.toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                });
+            } catch (error) {
+                return 'Invalid date';
+            }
+        }
+
+        // --- RESET FUNCTION (for testing) ---
+        async function resetAllData() {
+            if (!confirm('WARNING: This will delete ALL data. Are you sure?')) return;
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/reset`, {
+                    method: 'POST'
+                });
+                
+                if (response.ok) {
+                    loadAllData();
+                    showSuccess('All data has been reset!');
+                }
+            } catch (error) {
+                console.error('Error resetting data:', error);
+            }
+        }
+    </script>
+</body>
+</html>

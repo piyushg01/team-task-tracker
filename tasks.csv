@@ -1,0 +1,4 @@
+task_id,team_id,member_id,task_name,description,status,priority,created_at,completed_at,due_date
+1,1,1,Implement user authentication,Create login and registration system,completed,high,2025-12-19 14:24:58,2025-12-19 14:24:58,
+2,1,2,Design dashboard UI,Create wireframes and mockups,completed,medium,2025-12-19 14:24:58,2025-12-19 18:39:40,2025-12-26
+3,2,7,Frontend_development,,pending,low,2025-12-19 18:53:47,,2025-12-30

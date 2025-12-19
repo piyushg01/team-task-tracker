@@ -1,0 +1,104 @@
+{
+  "teams": [
+    {
+      "team_id": "1",
+      "team_name": "Development Team",
+      "description": "Software development team",
+      "created_at": "2025-12-19 14:24:58"
+    },
+    {
+      "team_id": "2",
+      "team_name": "HackSquad",
+      "description": "For AGRI-AI    Hackathon",
+      "created_at": "2025-12-19 14:26:26"
+    }
+  ],
+  "members": [
+    {
+      "member_id": "1",
+      "team_id": "1",
+      "member_name": "John Developer",
+      "email": "john@example.com",
+      "role": "Lead Developer",
+      "created_at": "2025-12-19 14:24:58"
+    },
+    {
+      "member_id": "2",
+      "team_id": "1",
+      "member_name": "Jane Designer",
+      "email": "jane@example.com",
+      "role": "UI/UX Designer",
+      "created_at": "2025-12-19 14:24:58"
+    },
+    {
+      "member_id": "3",
+      "team_id": "2",
+      "member_name": "Piyush Goswami",
+      "email": "",
+      "role": "Member",
+      "created_at": "2025-12-19 14:26:26"
+    },
+    {
+      "member_id": "5",
+      "team_id": "2",
+      "member_name": "Sanskar Parmaj",
+      "email": "",
+      "role": "Member",
+      "created_at": "2025-12-19 14:26:26"
+    },
+    {
+      "member_id": "6",
+      "team_id": "2",
+      "member_name": "Yash Bajad",
+      "email": "",
+      "role": "Member",
+      "created_at": "2025-12-19 14:26:26"
+    },
+    {
+      "member_id": "7",
+      "team_id": "2",
+      "member_name": "Prathamesh Kamble",
+      "email": "prathya@gmail.com",
+      "role": "Developer",
+      "created_at": "2025-12-19 18:51:47"
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "1",
+      "team_id": "1",
+      "member_id": "1",
+      "task_name": "Implement user authentication",
+      "description": "Create login and registration system",
+      "status": "completed",
+      "priority": "high",
+      "created_at": "2025-12-19 14:24:58",
+      "completed_at": "2025-12-19 14:24:58",
+      "due_date": ""
+    },
+    {
+      "task_id": "2",
+      "team_id": "1",
+      "member_id": "2",
+      "task_name": "Design dashboard UI",
+      "description": "Create wireframes and mockups",
+      "status": "completed",
+      "priority": "medium",
+      "created_at": "2025-12-19 14:24:58",
+      "completed_at": "2025-12-19 18:39:40",
+      "due_date": "2025-12-26"
+    },
+    {
+      "task_id": "3",
+      "team_id": "2",
+      "member_id": "7",
+      "task_name": "Frontend_development",
+      "description": "",
+      "status": "pending",
+      "priority": "low",
+      "created_at": "2025-12-19 18:53:47",
+      "completed_at": "",
+      "due_date": "2025-12-30"
+    }
+  ]
+}
